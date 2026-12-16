@@ -1,0 +1,11 @@
+# Dữ liệu demo sinh ra khi chạy (không đưa lên GitHub)
+ai4edu.db
+# Bí mật: API key
+.streamlit/secrets.toml
+.env
+# Môi trường Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
