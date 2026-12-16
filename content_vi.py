@@ -620,11 +620,11 @@ PROBLEMS = {
 # 4b. BẢN ĐỒ TRẠM: mỗi trạm là một năng lực cốt lõi
 # ---------------------------------------------------------------------------
 STATIONS = [
-    {"id": "TR", "name": "Hải đăng Lập luận", "color": "#8b5cf6", "light": "#f3e8ff",
+    {"id": "TR", "name": "Hải đăng Lập luận", "color": "#7c3aed", "dark": "#5b21b6", "light": "#f3e8ff",
      "tagline": "Tìm quy luật, kiểm tra khẳng định, chứng minh vì sao.", "challenges": ["trick", "hdt"]},
-    {"id": "PS", "name": "Đỉnh Giải quyết vấn đề", "color": "#0ea5e9", "light": "#e0f2fe",
+    {"id": "PS", "name": "Đỉnh Giải quyết vấn đề", "color": "#0284c7", "dark": "#075985", "light": "#e0f2fe",
      "tagline": "Chọn chiến lược, tính toán rồi khái quát hóa.", "challenges": ["park", "shadow"]},
-    {"id": "MM", "name": "Bến Mô hình hóa", "color": "#f97316", "light": "#ffedd5",
+    {"id": "MM", "name": "Bến Mô hình hóa", "color": "#ea580c", "dark": "#c2410c", "light": "#ffedd5",
      "tagline": "Biến đời thực thành toán, rồi đối chiếu lại với thực tế.", "challenges": ["bubble", "yagi"]},
 ]
 

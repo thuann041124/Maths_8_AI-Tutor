@@ -16,6 +16,7 @@ import html
 
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit import config as _cfg
 
 import ai_client
 import analytics as an
@@ -26,6 +27,30 @@ import storage
 import tutor
 
 st.set_page_config(page_title="AI4Edu Math 8", page_icon="🧭", layout="wide")
+
+# ---------------------------------------------------------------------------
+# GIAO DIỆN SÁNG CỐ ĐỊNH: dù máy HS đang bật chế độ tối (dark mode), app vẫn nền sáng, chữ đậm rõ.
+# Đặt ngay trong code nên không cần thư mục .streamlit/ (dễ tải lên GitHub qua web).
+# ---------------------------------------------------------------------------
+_THEME = {
+    "theme.base": "light",
+    "theme.primaryColor": "#2563eb",          # xanh dương: nút chính
+    "theme.backgroundColor": "#f4f8ff",       # nền xanh rất nhạt
+    "theme.secondaryBackgroundColor": "#e8f0fe",
+    "theme.textColor": "#0f172a",             # chữ gần đen, tương phản cao
+    "theme.linkColor": "#1d4ed8",
+    "theme.borderColor": "#cbd5e1",
+    "theme.font": "Nunito:https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap, sans-serif",
+    "theme.headingFont": "Nunito, sans-serif",
+    "theme.baseFontSize": 18,                 # chữ to hơn mặc định (16)
+    "theme.baseRadius": "0.9rem",
+    "theme.showWidgetBorder": True,
+    "client.toolbarMode": "minimal",
+}
+if any(_cfg.get_option(k) != v for k, v in _THEME.items()):
+    for k, v in _THEME.items():
+        _cfg.set_option(k, v)
+    st.rerun()  # chạy lại một lần để trình duyệt nhận giao diện mới
 storage.init()
 
 # ---------------------------------------------------------------------------
@@ -34,68 +59,72 @@ storage.init()
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
-html, body, .stApp, .stMarkdown, button, input, textarea, select, [data-testid="stMetricValue"] {
-  font-family: 'Nunito', sans-serif !important;
-}
-.stApp { background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 45%, #fefce8 100%); }
-.block-container { padding-top: 3.2rem; max-width: 1180px; }
-.stMarkdown p, .stMarkdown li { font-size: 16px; line-height: 1.55; }
-h1 { font-size: 30px !important; font-weight: 900 !important; color: #0f172a; }
-h2 { font-size: 22px !important; font-weight: 800 !important; }
-h3 { font-size: 19px !important; font-weight: 800 !important; }
-.sub { color: #475569; font-size: 16px; margin: -8px 0 16px 0; }
-.note { color: #64748b; font-size: 13.5px; }
-.brand { font-size: 22px; font-weight: 900; color: #0f172a; padding-top: 4px; }
-.brand span { color: #f97316; }
+/* Cỡ chữ: nội dung 18px, câu hỏi 25px; màu chữ đậm để dễ đọc */
+.block-container { padding-top: 3.4rem; max-width: 1180px; }
+.stMarkdown p, .stMarkdown li { font-size: 18px; line-height: 1.6; color: #0f172a; }
+h1 { font-size: 34px !important; font-weight: 900 !important; color: #0f172a !important; }
+h2 { font-size: 26px !important; font-weight: 800 !important; color: #0f172a !important; }
+h3 { font-size: 21px !important; font-weight: 800 !important; color: #0f172a !important; }
+.sub { color: #334155; font-size: 18px; margin: -6px 0 18px 0; }
+.note { color: #475569; font-size: 15.5px; }
+.brand { font-size: 26px; font-weight: 900; color: #1e3a8a; padding-top: 2px; }
+.brand span { color: #ea580c; }
 /* Thẻ trắng: mọi container có key bắt đầu bằng "card" */
-[class*="st-key-card"] { background: #fff; border-radius: 22px; padding: 18px 20px;
-  box-shadow: 0 6px 22px rgba(15, 23, 42, .07); }
-.tag { display: inline-block; padding: 3px 10px; margin: 2px 4px 2px 0; border-radius: 999px;
-       font-size: 13px; font-weight: 800; background: #f1f5f9; color: #334155; white-space: nowrap; }
-.tag.TR { background: #f3e8ff; color: #7c3aed; }
-.tag.PS { background: #e0f2fe; color: #0369a1; }
-.tag.MM { background: #ffedd5; color: #c2410c; }
-.tag.gold { background: #fef9c3; color: #a16207; }
-.banner { border-radius: 24px; padding: 22px 26px; color: #fff; margin-bottom: 14px; }
-.banner h1 { color: #fff !important; margin: 0 0 4px 0; font-size: 30px !important; }
-.banner p { color: #fff; opacity: .95; margin: 0; font-size: 16.5px; }
-.banner .tag { background: rgba(255,255,255,.25); color: #fff; }
-.icon-big { font-size: 42px; line-height: 1; }
-.stars { color: #f59e0b; font-size: 20px; letter-spacing: 2px; }
+[class*="st-key-card"] { background: #ffffff; border: 1px solid #dbe4f3; border-radius: 22px; padding: 20px 22px;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, .07); }
+.tag { display: inline-block; padding: 4px 12px; margin: 3px 5px 3px 0; border-radius: 999px;
+       font-size: 14.5px; font-weight: 800; background: #e2e8f0; color: #1e293b; white-space: nowrap; }
+.tag.TR { background: #ede9fe; color: #5b21b6; }
+.tag.PS { background: #e0f2fe; color: #075985; }
+.tag.MM { background: #ffedd5; color: #9a3412; }
+.tag.gold { background: #fef3c7; color: #92400e; }
+.banner { border-radius: 24px; padding: 24px 28px; margin-bottom: 16px; }
+.banner, .banner * { color: #ffffff !important; }
+.banner h1 { margin: 0 0 6px 0; font-size: 34px !important; }
+.banner p { font-size: 19px; margin: 0; }
+.banner .tag { background: rgba(255,255,255,.22); }
+.icon-big { font-size: 46px; line-height: 1; }
+.stars { color: #f59e0b; letter-spacing: 3px; }
 .stars .off { color: #cbd5e1; }
-.pill { display: inline-block; background: linear-gradient(90deg, #4f46e5, #2563eb); color: #fff; font-weight: 900;
-        font-size: 18px; padding: 8px 26px; border-radius: 999px; border: 3px solid #fbbf24; }
-.saved { display: inline-block; background: #dcfce7; color: #15803d; font-weight: 800; font-size: 14px;
+.pill { display: inline-block; background: #1d4ed8; color: #fff; font-weight: 900;
+        font-size: 20px; padding: 8px 28px; border-radius: 999px; box-shadow: 0 0 0 4px #bfdbfe; }
+.saved { display: inline-block; background: #dcfce7; color: #166534; font-weight: 800; font-size: 15px;
          padding: 7px 14px; border-radius: 999px; float: right; }
-.question { font-size: 21px; font-weight: 800; color: #0f172a; line-height: 1.45; margin: 4px 0 10px 0; }
-.bubble { border-radius: 18px; padding: 11px 15px; margin: 8px 0; font-size: 16px; line-height: 1.5; }
-.bubble b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
-.bubble.ai { background: #eef2ff; color: #1e1b4b; border-top-left-radius: 4px; margin-right: 40px; }
-.bubble.ai.good { background: #dcfce7; color: #14532d; }
-.bubble.ai.warn { background: #fff7ed; color: #7c2d12; }
-.bubble.me { background: #0ea5e9; color: #fff; border-top-right-radius: 4px; width: fit-content; max-width: 75%; margin-left: auto; font-weight: 700; }
-.palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 10px 0; }
-.palette div { border-radius: 14px; text-align: center; padding: 10px 0; font-weight: 900; font-size: 18px;
-               border: 2px solid #e2e8f0; color: #64748b; background: #fff; }
-.palette .now { border-color: #4f46e5; color: #4f46e5; box-shadow: 0 0 0 3px #e0e7ff; }
-.palette .first { background: #22c55e; border-color: #22c55e; color: #fff; }
-.palette .fixed { background: #38bdf8; border-color: #38bdf8; color: #fff; }
-.palette .review { background: #fbbf24; border-color: #fbbf24; color: #fff; }
-.legend span { display: inline-block; font-size: 13px; margin: 2px 10px 2px 0; color: #475569; }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
-.cyc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-.cyc div { background: #fff; border: 2px solid #fed7aa; border-radius: 16px; padding: 10px 12px; font-size: 14px; }
-.cyc b { display: block; font-size: 15px; color: #c2410c; }
-/* Nút */
-.stButton button { border-radius: 14px; font-weight: 800; }
-.stButton button[kind="primary"], [data-testid="stFormSubmitButton"] button { background: linear-gradient(90deg, #f97316, #ec4899); border: 0; color: #fff; }
-[class*="st-key-opts"] .stButton button { justify-content: flex-start; min-height: 58px; font-size: 17px; font-weight: 700;
-  background: #fff; border: 2px solid #e2e8f0; border-radius: 18px; text-align: left; }
+.question { font-size: 25px; font-weight: 800; color: #0f172a; line-height: 1.45; margin: 6px 0 14px 0; }
+.bubble { border-radius: 18px; padding: 12px 16px; margin: 10px 0; font-size: 18px; line-height: 1.55; }
+.bubble b { display: block; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.bubble.ai { background: #eef2ff; color: #1e1b4b; border-left: 5px solid #6366f1; margin-right: 40px; }
+.bubble.ai.good { background: #dcfce7; color: #14532d; border-left-color: #16a34a; }
+.bubble.ai.warn { background: #fff7ed; color: #7c2d12; border-left-color: #ea580c; }
+.bubble.me { background: #2563eb; color: #fff; width: fit-content; max-width: 75%; margin-left: auto; font-weight: 700; }
+.palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 12px 0; }
+.palette div { border-radius: 14px; text-align: center; padding: 10px 0; font-weight: 900; font-size: 20px;
+               border: 2px solid #cbd5e1; color: #334155; background: #fff; }
+.palette .now { border-color: #2563eb; color: #1d4ed8; box-shadow: 0 0 0 3px #bfdbfe; }
+.palette .first { background: #16a34a; border-color: #16a34a; color: #fff; }
+.palette .fixed { background: #0284c7; border-color: #0284c7; color: #fff; }
+.palette .review { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+.legend span { display: inline-block; font-size: 15px; margin: 3px 12px 3px 0; color: #1e293b; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 1px solid #94a3b8; }
+.cyc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.cyc div { background: #fff; border: 2px solid #fdba74; border-radius: 16px; padding: 12px 14px; font-size: 16px; color: #0f172a; }
+.cyc b { display: block; font-size: 17px; color: #9a3412; }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid #dbe4f3;
+       border-radius: 14px; overflow: hidden; margin: 6px 0 18px 0; font-size: 16px; }
+.tbl th { background: #e8f0fe; color: #1e3a8a; text-align: left; padding: 10px 12px; font-weight: 800; }
+.tbl td { padding: 10px 12px; border-top: 1px solid #e2e8f0; color: #0f172a; vertical-align: top; }
+/* Nút: to, chữ rõ */
+.stButton button, [data-testid="stFormSubmitButton"] button { border-radius: 14px; min-height: 48px; }
+.stButton button p, [data-testid="stFormSubmitButton"] button p { font-size: 17px; font-weight: 800; white-space: normal; }
+[class*="st-key-opts"] .stButton button { justify-content: flex-start; min-height: 62px;
+  background: #fff; border: 2px solid #cbd5e1; border-radius: 18px; }
 [class*="st-key-opts"] .stButton button div, [class*="st-key-opts"] .stButton button p {
-  justify-content: flex-start; text-align: left; font-size: 17px; font-weight: 700; width: 100%; }
-[class*="st-key-opts"] .stButton button:hover { border-color: #6366f1; background: #eef2ff; color: #3730a3; }
-@media (max-width: 760px) { .cyc { grid-template-columns: 1fr 1fr; } }
+  justify-content: flex-start; text-align: left; font-size: 19px; font-weight: 700; width: 100%; color: #0f172a; }
+[class*="st-key-opts"] .stButton button:hover { border-color: #2563eb; background: #eff6ff; }
+[data-testid="stExpander"] summary p { font-size: 18px; font-weight: 800; }
+[data-testid="stTab"] p { font-size: 18px; font-weight: 800; }
+[data-testid="stMetricLabel"] p { font-size: 16px; font-weight: 700; color: #334155; }
+@media (max-width: 760px) { .cyc { grid-template-columns: 1fr 1fr; } .question { font-size: 22px; } }
 </style>
 """,
     unsafe_allow_html=True,
@@ -151,8 +180,18 @@ def tags(codes):
     return "".join(f'<span class="tag {k[:2]}">{lab(k)}</span>' for k in codes)
 
 
-def stars_html(n, total=3, size=20):
+def stars_html(n, total=3, size=24):
     return f'<span class="stars" style="font-size:{size}px">' + "★" * n + f'<span class="off">{"★" * (total - n)}</span></span>'
+
+
+def html_table(rows):
+    """Bảng HTML chữ to, xuống dòng đầy đủ (thay cho st.dataframe)."""
+    if not rows:
+        return ""
+    cols = list(rows[0].keys())
+    head = "".join(f"<th>{html.escape(str(c))}</th>" for c in cols)
+    body = "".join("<tr>" + "".join(f"<td>{html.escape(str(r[c]))}</td>" for c in cols) + "</tr>" for r in rows)
+    return f'<table class="tbl"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
 
 def header(title, sub=""):
@@ -237,14 +276,14 @@ def view_station(sid):
     n = [x["id"] for x in C.STATIONS].index(sid) + 1
     inds = "".join(f'<span class="tag">{lab(k)} · {C.SHORT[k]}</span>' for k, *_ in C.COMPETENCIES[sid]["indicators"])
     st.markdown(
-        f'<div class="banner" style="background:linear-gradient(110deg,{s["color"]},#ec4899)">'
+        f'<div class="banner" style="background:linear-gradient(110deg,{s["color"]},{s["dark"]})">'
         f'<div class="note" style="color:#fff;font-weight:800">{UI["station_word"]} {n} · {C.COMPETENCIES[sid]["name"]}</div>'
         f'<h1>{s["name"]}</h1><p>{s["tagline"]}</p><div style="margin-top:10px">{inds}</div></div>', unsafe_allow_html=True)
     if sid == "MM":
         st.markdown('<div class="cyc">' + "".join(
             f'<div><b>{i}. {name}</b>{codes}<br><span class="note">{desc}</span></div>'
             for i, (name, codes, desc) in enumerate(C.MODELING_CYCLE, start=1)) + "</div>", unsafe_allow_html=True)
-    st.markdown(" ".join(f"✔️ {r}" for r in UI["rules"]))
+    st.markdown("\n".join(f"- ✔️ {r}" for r in UI["rules"]))
     cols = st.columns(len(s["challenges"]))
     for col, pid in zip(cols, s["challenges"]):
         p, stt = C.PROBLEMS[pid], stats[pid]
@@ -352,14 +391,14 @@ def answer_box(stt, step, pid, ai):
     key = f"{C.LANG}_{pid}_{stt['i']}_{stt['att']}"
     if stt["pending"]:
         st.markdown(f"**🤔 {UI['why_q']}**")
-        q = st.columns(len(C.QUICK_REASONS))
+        q = st.columns(2)   # 2 cột để chữ không bị cắt
         for j, r in enumerate(C.QUICK_REASONS):
-            if q[j].button(r, key=f"qr_{key}_{j}", use_container_width=True):
+            if q[j % 2].button(r, key=f"qr_{key}_{j}", use_container_width=True):
                 with st.spinner(UI["thinking"]):
                     tutor.submit_reason(stt, C, r, logger, ai)
                 st.rerun()
         with st.form(f"why_{key}", clear_on_submit=True, border=False):
-            a, b = st.columns([3, 1])
+            a, b = st.columns([2.4, 1.6])
             txt = a.text_input(UI["why_q"], placeholder=UI["why_ph"], label_visibility="collapsed")
             if b.form_submit_button(UI["send_reason"], type="primary", use_container_width=True):
                 with st.spinner(UI["thinking"]):
@@ -447,7 +486,7 @@ def page_results():
         g = st.columns(3)
         for col, s in zip(g, C.STATIONS):
             col.plotly_chart(an.gauge(an.group_avg(m, s["id"]), f"{lab(s['id'])} · {s['name']}", s["color"]),
-                             use_container_width=True, config={"displayModeBar": False})
+                             use_container_width=True, config={"displayModeBar": False}, theme=None)
 
     st.markdown(f"### {UI['my_challenges']}")
     cols = st.columns(3)
@@ -467,7 +506,7 @@ def page_results():
     a, b = st.columns([1.4, 1])
     with a, st.container(key="card_ind"):
         st.markdown(f"### {UI['indicators12']}")
-        st.plotly_chart(an.indicator_bars(m, C, avg), use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(an.indicator_bars(m, C, avg), use_container_width=True, config={"displayModeBar": False}, theme=None)
     with b, st.container(key="card_err"):
         st.markdown(f"### {UI['err_types']}")
         st.markdown(f'<div class="note">{UI["err_sub"]}</div>', unsafe_allow_html=True)
@@ -476,7 +515,7 @@ def page_results():
             st.caption(UI["no_err"])
         else:
             counts = wrong["code"].fillna("U").value_counts().to_dict()
-            st.plotly_chart(an.error_bars(counts, C), use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(an.error_bars(counts, C), use_container_width=True, config={"displayModeBar": False}, theme=None)
             st.markdown("".join(f'<span class="tag">{c} · {C.ERROR_GROUPS.get(c[0], "")}</span>' for c in counts),
                         unsafe_allow_html=True)
 
@@ -532,13 +571,13 @@ def page_framework():
             comp = C.COMPETENCIES[g]
             st.markdown(f'<span class="tag {g}">{lab(g)}</span> **{comp["name"]}**', unsafe_allow_html=True)
             rows = [dict(zip(UI["fw_cols"], (lab(k), d, cam, mp, pisa))) for k, d, cam, mp, pisa in comp["indicators"]]
-            st.dataframe(rows, hide_index=True, use_container_width=True)
+            st.markdown(html_table(rows), unsafe_allow_html=True)
         st.info(UI["fw_mm_note"])
         a, b = st.columns([1, 1.2])
         with a, card():
             st.markdown("### " + UI["coverage"])
             st.markdown(f'<div class="note">{UI["coverage_sub"]}</div>', unsafe_allow_html=True)
-            st.plotly_chart(an.coverage_pie(C), use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(an.coverage_pie(C), use_container_width=True, config={"displayModeBar": False}, theme=None)
             st.caption(UI["coverage_note"])
         with b, card():
             st.markdown("### " + UI["schema"])
@@ -578,7 +617,7 @@ def page_class():
     a, b = st.columns([1.6, 1])
     with a, card():
         st.markdown("### " + UI["heatmap"])
-        st.plotly_chart(an.heatmap(allm, C), use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(an.heatmap(allm, C), use_container_width=True, config={"displayModeBar": False}, theme=None)
     with b:
         with card():
             st.markdown("### " + UI["alerts"])
@@ -597,7 +636,7 @@ def page_class():
             if not ev.empty:
                 for code in ev[ev["kind"] == "wrong"]["code"].fillna("U"):
                     counts[code] = counts.get(code, 0) + 1
-            st.plotly_chart(an.error_bars(counts, C), use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(an.error_bars(counts, C), use_container_width=True, config={"displayModeBar": False}, theme=None)
     st.markdown(f'<div class="note">{UI["class_note"]}</div>', unsafe_allow_html=True)
 
 
@@ -609,7 +648,7 @@ def page_student():
     avg = {k: round(sum(x[k] for x in allm.values()) / len(allm)) for k in an.INDICATORS}
     a, b = st.columns([1.2, 1])
     with a, card():
-        st.plotly_chart(an.radar(m, C, avg, UI["class_avg"]), use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(an.radar(m, C, avg, UI["class_avg"]), use_container_width=True, config={"displayModeBar": False}, theme=None)
     with b:
         order = sorted(m, key=m.get)
         with card():
@@ -672,14 +711,14 @@ def page_assess():
                                marker_color=[an.GROUP_COLOR[k[:2]] for k in ks],
                                text=[f"{round(share[k] * 100)}%" for k in ks], textposition="outside"))
         fig.update_yaxes(autorange="reversed")
-        st.plotly_chart(an._layout(fig, 420, showlegend=False), use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(an._layout(fig, 420, showlegend=False), use_container_width=True, config={"displayModeBar": False}, theme=None)
     with b, card():
         st.markdown("### " + UI["quiz"])
         qt = {"MM": UI["qt_mm"], "TR": UI["qt_tr"], "PS": UI["qt_ps"]}
         rows = [{UI["col_indicator"]: f"{lab(k)} · {C.SHORT[k]}", UI["col_avg"]: round(avg[k]),
                  UI["col_q"]: q[k], UI["col_type"]: qt[k[:2]]}
                 for k in sorted(an.INDICATORS, key=lambda k: -q[k]) if q[k] > 0]
-        st.dataframe(rows, hide_index=True, use_container_width=True)
+        st.markdown(html_table(rows), unsafe_allow_html=True)
 
     with card():
         st.markdown("### " + UI["groups"])

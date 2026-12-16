@@ -629,11 +629,11 @@ PROBLEMS = {
 # 4b. BẢN ĐỒ TRẠM: mỗi trạm là một năng lực cốt lõi, mỗi trạm có các thử thách
 # ---------------------------------------------------------------------------
 STATIONS = [
-    {"id": "TR", "name": "Reasoning Lighthouse", "color": "#8b5cf6", "light": "#f3e8ff",
+    {"id": "TR", "name": "Reasoning Lighthouse", "color": "#7c3aed", "dark": "#5b21b6", "light": "#f3e8ff",
      "tagline": "Spot patterns, test claims, and prove why.", "challenges": ["trick", "hdt"]},
-    {"id": "PS", "name": "Problem-Solving Peak", "color": "#0ea5e9", "light": "#e0f2fe",
+    {"id": "PS", "name": "Problem-Solving Peak", "color": "#0284c7", "dark": "#075985", "light": "#e0f2fe",
      "tagline": "Pick a strategy, calculate, then generalize.", "challenges": ["park", "shadow"]},
-    {"id": "MM", "name": "Modeling Harbor", "color": "#f97316", "light": "#ffedd5",
+    {"id": "MM", "name": "Modeling Harbor", "color": "#ea580c", "dark": "#c2410c", "light": "#ffedd5",
      "tagline": "Turn real life into math, then check it against reality.", "challenges": ["bubble", "yagi"]},
 ]
 

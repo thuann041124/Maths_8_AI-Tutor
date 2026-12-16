@@ -15,7 +15,7 @@ NAMES = ["Nguyễn Minh An", "Trần Gia Bảo", "Lê Khánh Chi", "Phạm Đứ
          "Hoàng Mai Linh", "Bùi Tuấn Kiệt", "Ngô Phương Thảo", "Đặng Nhật Nam", "Phan Thu Trang", "Lý Hoàng Long"]
 ME = NAMES[0]
 INDICATORS = ["TR1", "TR2", "TR3", "PS1", "PS2", "PS3", "PS4", "MM1.1", "MM1.2", "MM1.3", "MM2", "MM3"]
-GROUP_COLOR = {"TR": "#7c3aed", "PS": "#2453e6", "MM": "#e5304f"}
+GROUP_COLOR = {"TR": "#7c3aed", "PS": "#0284c7", "MM": "#ea580c"}
 WEEKS = ["W1", "W2", "W3", "W4", "W5", "W6"]
 
 # Mức thay đổi thành thạo theo từng loại sự kiện
@@ -24,7 +24,7 @@ DELTA_FIXED = 2        # đúng sau khi tự sửa
 DELTA_WRONG = -2       # mỗi lần sai
 DELTA_REVEAL = -3      # phải xem lời giải bước
 
-FONT = dict(family="Be Vietnam Pro, sans-serif", size=13, color="#1f2937")
+FONT = dict(family="Nunito, sans-serif", size=15, color="#0f172a")
 
 
 def _clip(v):

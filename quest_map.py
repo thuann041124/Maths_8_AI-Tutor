@@ -62,16 +62,16 @@ def _trophy(x, y):
 
 def _pin(x, y, num, color, label, progress, lx, ly):
     """Ghim số thứ tự + nhãn tên trạm + tiến độ."""
-    w = max(170, 11.5 * len(label) + 30)
+    w = max(190, 12.5 * len(label) + 34)
     return (f'<g>'
             f'<path d="M{x},{y + 22} l-11,-16 h22z" fill="{color}"/>'
             f'<circle cx="{x}" cy="{y}" r="25" fill="{color}" stroke="#fff" stroke-width="5"/>'
             f'<text x="{x}" y="{y + 9}" text-anchor="middle" font-size="25" font-weight="800" fill="#fff">{num}</text>'
             f'</g>'
             f'<g transform="translate({lx - w / 2},{ly})">'
-            f'<rect width="{w}" height="50" rx="14" fill="#fff" stroke="{color}" stroke-width="3"/>'
-            f'<text x="{w / 2}" y="22" text-anchor="middle" font-size="17" font-weight="800" fill="#1e293b">{escape(label)}</text>'
-            f'<text x="{w / 2}" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="{color}">{escape(progress)}</text>'
+            f'<rect width="{w}" height="54" rx="14" fill="#fff" stroke="{color}" stroke-width="3"/>'
+            f'<text x="{w / 2}" y="22" text-anchor="middle" font-size="19" font-weight="800" fill="#0f172a">{escape(label)}</text>'
+            f'<text x="{w / 2}" y="44" text-anchor="middle" font-size="15" font-weight="800" fill="{color}">{escape(progress)}</text>'
             f'</g>')
 
 
@@ -100,7 +100,8 @@ def map_svg(content, stats, title):
     parts.append(_island(500, 215, 160, 72) + _mountain(500, 205))
     parts.append(_island(790, 360, 150, 72) + _harbor(790, 352))
     parts.append(_island(880, 150, 70, 38) + _trophy(880, 150))
-    parts.append(f'<text x="880" y="212" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">{escape(ui["p_results"])}</text>')
+    parts.append(f'<rect x="{880 - 9 * len(ui["p_results"]) / 2 - 14}" y="194" width="{9 * len(ui["p_results"]) + 28}" height="28" rx="14" fill="#fff"/>'
+                 f'<text x="880" y="214" text-anchor="middle" font-size="16" font-weight="800" fill="#1e3a8a">{escape(ui["p_results"])}</text>')
     # Ghim trạm
     for n, s in enumerate(content.STATIONS, start=1):
         x, y = POS[s["id"]]
